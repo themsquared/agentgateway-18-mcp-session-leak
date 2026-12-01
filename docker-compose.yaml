@@ -1,0 +1,26 @@
+# agentgateway v1.8.0 fixed GHSA-gghm-86rw-mm23: a stateful MCP session
+# established on one route could carry that route's backendAuth credential
+# into a tool call authorized by a DIFFERENT route sharing the same backend.
+#
+#   mock-mcp   tiny MCP server that echoes back whichever credential header
+#              arrived with each call (no real secrets involved)
+#   gateway    agentgateway, image tag swapped between v1.7.0 and v1.8.0
+#
+# Same config file both times. Only the image tag changes.
+services:
+  mock-mcp:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ./mock-mcp:/app:ro
+    command: ["python3", "server.py"]
+    ports: ["49000:9000"]
+
+  gateway:
+    image: cr.agentgateway.dev/agentgateway:${AGW_TAG:-v1.8.0}
+    command: ["-f", "/config/agentgateway.yaml"]
+    volumes:
+      - ./config/agentgateway.yaml:/config/agentgateway.yaml:ro
+    ports: ["43000:3000"]
+    depends_on:
+      - mock-mcp

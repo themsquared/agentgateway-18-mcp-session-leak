@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://agentgateway.dev/schema/config
+#
+# One MCP backend, two routes, two different backendAuth credentials.
+# Reproduces GHSA-gghm-86rw-mm23 (fixed in agentgateway v1.8.0): a stateful
+# MCP session established on route-a, then reused on route-b, can carry
+# route-a's backend credential into a call that route-b's policy authorized.
+backends:
+- name: shared-mcp
+  mcp:
+    statefulMode: stateful
+    targets:
+    - name: creds
+      mcp:
+        host: http://mock-mcp:9000/mcp
+
+binds:
+- port: 3000
+  listeners:
+  - protocol: HTTP
+    routes:
+    - name: route-a
+      matches:
+      - path:
+          exact: /route-a/mcp
+      policies:
+        backendAuth:
+          key:
+            value: route-a-secret-9f3a
+            location:
+              header:
+                name: x-upstream-credential
+      backends:
+      - backend: shared-mcp
+    - name: route-b
+      matches:
+      - path:
+          exact: /route-b/mcp
+      policies:
+        backendAuth:
+          key:
+            value: route-b-secret-71c2
+            location:
+              header:
+                name: x-upstream-credential
+      backends:
+      - backend: shared-mcp
