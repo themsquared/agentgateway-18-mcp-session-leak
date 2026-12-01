@@ -45,7 +45,7 @@ binds:
       backends: [{backend: shared-mcp}]
 ```
 
-Both routes point at the same `shared-mcp` backend. In Kubernetes this is the normal shape — one
+Both routes point at the same `shared-mcp` backend. In Kubernetes this is the normal shape: one
 `AgentgatewayBackend` shared by routes with different policies attached. The advisory's own notes
 say this is unusual to set up by hand in a standalone file (you'd normally just declare two
 separate backends), which is exactly why it's worth building deliberately here: the config is
@@ -66,7 +66,7 @@ python3 client.py http://localhost:43000
 `client.py` does three calls:
 
 1. `initialize` on `/route-a/mcp`. agentgateway hands back a client-facing `Mcp-Session-Id`.
-2. `tools/call` on `/route-a/mcp`, same session ID — sanity check, should see route-a's credential.
+2. `tools/call` on `/route-a/mcp`, same session ID: sanity check, should see route-a's credential.
 3. `tools/call` on `/route-b/mcp`, **reusing route-a's session ID**. This is the test: route-b's
    policy authorized the call, but which credential reaches the backend?
 
@@ -83,7 +83,7 @@ The session token is keyed by *target name*, not by *route*. Two routes that ref
 backend reference the same target, so a session minted on one route is structurally
 indistinguishable, at the token level, from a session that belongs to the other. Whether that
 matters is entirely a question of what the proxy does when it sees a reused token arrive on a
-different route — which is the actual fix surface.
+different route, which is the actual fix surface.
 
 ## v1.7.0 (vulnerable)
 
@@ -97,11 +97,11 @@ python3 client.py http://localhost:43000
 backend saw x-upstream-credential=route-a-secret-9f3a
 
 == verdict ==
-VULNERABLE: the cross-route call carried route-a's credential, not route-b's —
+VULNERABLE: the cross-route call carried route-a's credential, not route-b's:
 the session leaked a backend credential across routes.
 ```
 
-route-b's `mcpAuthorization` (if configured) would correctly authorize the call — the bug isn't in
+route-b's `mcpAuthorization` (if configured) would correctly authorize the call. The bug isn't in
 authorization, it's in *which upstream identity gets attached to the outbound request*. The
 advisory's framing is precise here: "a tool call handled by route-b can be authorized by route-b
 and sent upstream with route-a's credential."
@@ -121,7 +121,7 @@ backend saw x-upstream-credential=route-b-secret-71c2
 FIXED: the cross-route call carried route-b's own credential.
 ```
 
-Same config file both times — only the image tag changes.
+Same config file both times. Only the image tag changes.
 
 ## Why this is the third fix to the same root cause
 
@@ -132,7 +132,7 @@ and MCP guardrails crossing routes
 All three trace back to the same thing: agentgateway kept shared state tied to a reused session
 identifier instead of scoping it to the route that's actually serving the request. v1.8.0's fix,
 per the advisory, "entirely removed the shared state that was the underlying root cause of these 3
-issues" — not a patch on each symptom, a structural fix.
+issues", not a patch on each symptom but a structural fix.
 
 ## Who's impacted
 

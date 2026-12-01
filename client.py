@@ -72,7 +72,7 @@ def main():
         print("FIXED: the cross-route call carried route-b's own credential.")
     elif "route-a-secret" in text_b:
         print("VULNERABLE: the cross-route call carried route-a's credential, "
-              "not route-b's — the session leaked a backend credential across routes.")
+              "not route-b's: the session leaked a backend credential across routes.")
     else:
         print(f"UNEXPECTED: {text_b}")
 
