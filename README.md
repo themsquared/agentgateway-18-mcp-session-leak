@@ -6,7 +6,7 @@ agentgateway [v1.8.0](https://github.com/agentgateway/agentgateway/releases/tag/
 "Stateful MCP sessions can retain backend credentials across routes." CVSS 4.2, fixed in v1.8.0,
 affects v1.7.0 and older.
 
-**Read the write-up:** (link added once the post is live)
+> 📖 **Read the write-up:** [agentgateway v1.8.0 Patches a Cross-Route MCP Credential Leak](https://webofmike.com/agentgateway-18-mcp-session-leak/)
 
 ## The setup
 
